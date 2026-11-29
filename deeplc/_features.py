@@ -373,24 +373,25 @@ def _apply_modifications(
     for i, token in enumerate(parsed_seq):
         if token[1] is None:
             continue
-        try:
-            mod_comp = token[1][0].composition
-        except Exception:
-            warnings.warn(
-                f"Skipping modification without known composition: {token[1]}", stacklevel=2
+        for tag in token[1]:
+            try:
+                mod_comp = tag.composition
+            except Exception:
+                warnings.warn(
+                    f"Skipping modification without known composition: {tag}", stacklevel=2
+                )
+                continue
+            _apply_composition_to_matrices(
+                mat,
+                pos_mat,
+                mod_comp,
+                i,
+                seq_len,
+                dict_index,
+                dict_index_pos,
+                positions,
+                legacy_positional_deltas,
             )
-            continue
-        _apply_composition_to_matrices(
-            mat,
-            pos_mat,
-            mod_comp,
-            i,
-            seq_len,
-            dict_index,
-            dict_index_pos,
-            positions,
-            legacy_positional_deltas,
-        )
 
 
 def _apply_terminal_modifications(
