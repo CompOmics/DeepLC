@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [4.5.1] - 2026-11-29
+
 ### Fixed
 
 - For built-in CPU inference with the default data loading path, `num_threads` runs
