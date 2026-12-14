@@ -433,7 +433,10 @@ def prediction_report(
     # one matrix for the reference, one for the queries; everything below reuses them
     matrix_reference = core.predict(
         reference, model=model, predict_kwargs=predict_kwargs, return_matrix=True
-    ).astype(np.float64)
+    )
+    # A calibration that fits in the head's low-rank space reads the factors themselves.
+    if not getattr(calibration, "needs_factors", False):
+        matrix_reference = matrix_reference.astype(np.float64)
     # The queries are handed over as a source rather than a matrix: the calibration asks it
     # for the heads it reads, which for a fitted MultiHeadRidgeCalibration is eighty of 6,543.
     # Materialising all of them costs 26 kB per peptide and none of it is read.

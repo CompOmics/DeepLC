@@ -285,6 +285,7 @@ class HeadColumnSource:
         )
         self._n_heads = int(n_heads if n_heads is not None else getattr(loaded, "n_tasks", 1))
         self._cache: tuple[tuple[int, ...], np.ndarray] | None = None
+        self._factored = None
 
     @property
     def shape(self) -> tuple[int, int]:
@@ -325,6 +326,22 @@ class HeadColumnSource:
             )
         matrix = self._cache[1]
         return matrix[:, 0] if np.isscalar(heads) else matrix
+
+    def factored(self):
+        """
+        Return every head as the model returns it.
+
+        For a low-rank multitask model that is a
+        :class:`~deeplc._factored.FactoredPredictionMatrix` rather than a dense matrix.
+        """
+        if self._factored is None:
+            self._factored = predict(
+                self._psm_list,
+                model=self._model,
+                predict_kwargs=self._predict_kwargs,
+                return_matrix=True,
+            )
+        return self._factored
 
     def __array__(self, dtype=None, copy=None) -> np.ndarray:
         """Every head, for the callers that really need the whole matrix."""

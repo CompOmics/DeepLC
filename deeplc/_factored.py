@@ -75,6 +75,26 @@ class FactoredPredictionMatrix:
         return self._projections.dtype
 
     @property
+    def projections(self) -> np.ndarray:
+        """``proj(trunk)`` for every peptide, shape ``(n_peptides, rank)``."""
+        return self._projections
+
+    @property
+    def embedding(self) -> np.ndarray:
+        """Per-setup embedding, shape ``(n_tasks, rank)``."""
+        return self._embedding
+
+    @property
+    def scale(self) -> np.ndarray:
+        """Per-setup scale, shape ``(n_tasks,)``."""
+        return self._scale
+
+    @property
+    def shift(self) -> np.ndarray:
+        """Per-setup shift, shape ``(n_tasks,)``."""
+        return self._shift
+
+    @property
     def rank(self) -> int:
         """Width of the factorisation."""
         return self._projections.shape[1]

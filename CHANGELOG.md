@@ -8,6 +8,17 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `LatentIRLSCalibration`, a calibration for low-rank multitask models that fits the new
+  setup's readout directly in the head's projection space under an absolute-error loss,
+  shrunk toward the best-correlating pretrained setup. Pass it as `calibration=` to
+  `calibrate`, `predict_and_calibrate` or `prediction_report`; the default calibration is
+  unchanged. It reports a per-peptide `disagreement` from the spread of the twenty
+  best-correlating setups, so per-peptide interval widths keep working.
+- `FactoredPredictionMatrix` exposes its `projections`, `embedding`, `scale` and `shift`, and
+  `HeadColumnSource.factored()` returns the factored matrix behind a lazy source.
+
 ## [4.5.1] - 2026-11-29
 
 ### Fixed
