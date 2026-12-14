@@ -28,6 +28,8 @@ LOGGER = logging.getLogger(__name__)
 
 def _factors(source) -> FactoredPredictionMatrix:
     """Return the low-rank factors behind a source, or raise when it has none."""
+    if isinstance(source, FactoredPredictionMatrix):
+        return source
     factored = getattr(source, "factored", None)
     if callable(factored):
         source = factored()
