@@ -8,6 +8,15 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- `SplineTransformerCalibration` places its knots at quantiles of the reference instead of
+  evenly across its range. A few reference peptides far from the rest stretched that range
+  and left spans without a single reference point, where the fit was arbitrary: predictions
+  hundreds of minutes off for peptides inside the fitted range. This also affects
+  `MultiHeadSplineCalibration` and the default `MultiHeadRidgeCalibration`, which calibrate
+  each head with it. Calibrated predictions change slightly for every reference.
+
 ## [4.5.1] - 2026-11-29
 
 ### Fixed

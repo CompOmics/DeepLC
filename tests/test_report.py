@@ -302,9 +302,12 @@ def test_report_widths_vary_per_peptide_with_a_multihead_calibration():
     """Peptides get their own interval; per_peptide_width=False restores the RT-only widths."""
     from deeplc.calibration import MultiHeadRidgeCalibration
 
+    # Peptides outside the reference: the heads agree on a peptide they were fitted on, so
+    # its score sits at the floor the cross-fitted scores set and every width is the same.
     queries = PSMList(
         psm_list=[
-            PSM(spectrum_id=str(i), peptidoform=f"{seq}/2") for i, seq in enumerate(_PEPTIDES)
+            PSM(spectrum_id=str(i), peptidoform=f"{seq[::-1]}/2")
+            for i, seq in enumerate(_PEPTIDES)
         ]
     )
     per_peptide, per_bin = (

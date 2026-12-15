@@ -1,7 +1,23 @@
 import numpy as np
 import pytest
 
-from deeplc.calibration import CalibrationError, PiecewiseLinearCalibration
+from deeplc.calibration import (
+    CalibrationError,
+    PiecewiseLinearCalibration,
+    SplineTransformerCalibration,
+)
+
+
+def test_spline_holds_where_the_reference_is_sparse():
+    """A few reference peptides far from the rest must not leave the span between them unfitted."""
+    rng = np.random.default_rng(0)
+    source = np.concatenate([rng.uniform(40, 60, 30_000), rng.uniform(10, 40, 30)])
+    target = 0.4 * source + rng.normal(scale=0.05, size=len(source))
+    calibration = SplineTransformerCalibration()
+    calibration.fit(target=target, source=source)
+
+    sparse = np.linspace(12, 38, 200)
+    assert np.abs(calibration.transform(sparse) - 0.4 * sparse).max() < 1.0
 
 
 def test_transform_requires_fit():

@@ -280,7 +280,9 @@ class SplineTransformerCalibration(Calibration):
         target, source = _prepare_series(target, source)
 
         # Spline model
-        spline = SplineTransformer(degree=4, n_knots=int(len(source) / 500) + 5)
+        # Knots at quantiles of the reference: evenly spaced knots leave spans without a single
+        # reference point when a few peptides stretch the range, and the fit is arbitrary there.
+        spline = SplineTransformer(degree=4, n_knots=int(len(source) / 500) + 5, knots="quantile")
         spline_model = make_pipeline(spline, LinearRegression())
         spline_model.fit(source.reshape(-1, 1), target)
 
