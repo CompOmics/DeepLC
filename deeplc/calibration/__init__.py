@@ -1,5 +1,6 @@
 """Calibration utilities."""
 
+from deeplc.calibration.latent import LatentIRLSCalibration
 from deeplc.calibration.multihead import (
     MultiHeadCalibration,
     MultiHeadPiecewiseLinearCalibration,
@@ -19,6 +20,7 @@ __all__ = [
     "Calibration",
     "CalibrationError",
     "IdentityCalibration",
+    "LatentIRLSCalibration",
     "MultiHeadCalibration",
     "MultiHeadPiecewiseLinearCalibration",
     "MultiHeadRidgeCalibration",

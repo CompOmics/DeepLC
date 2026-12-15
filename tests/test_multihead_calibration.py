@@ -11,6 +11,7 @@ from deeplc import core
 from deeplc.calibration import (
     Calibration,
     IdentityCalibration,
+    LatentIRLSCalibration,
     MultiHeadCalibration,
     MultiHeadPiecewiseLinearCalibration,
     MultiHeadRidgeCalibration,
@@ -294,13 +295,23 @@ def test_core_hands_the_matrix_over_and_predicts_end_to_end():
     assert np.isfinite(predicted).all()
 
 
-def test_default_calibration_combines_heads_for_the_multitask_model():
-    """With no calibration given, the bundled multitask model is calibrated on several heads."""
+def test_default_calibration_fits_a_readout_for_the_low_rank_model():
+    """With no calibration given, the bundled low-rank model gets a readout in its factor space."""
     reference = _psm_list([5.0 + 3.0 * i for i in range(len(_PEPTIDES))])
     calibration = core.calibrate(reference, predict_kwargs={"device": "cpu"})
-    assert isinstance(calibration, MultiHeadRidgeCalibration)
+    assert isinstance(calibration, LatentIRLSCalibration)
     assert calibration.is_fitted
     assert calibration.selected_model_head is not None
+
+
+def test_default_calibration_combines_heads_for_a_model_without_factors():
+    """A model with one head per setup has no factors, so the default is the ridge over heads."""
+    reference = _psm_list([5.0 + 3.0 * i for i in range(len(_PEPTIDES))])
+    calibration = core.calibrate(
+        reference, model=core.LEGACY_MULTITASK_MODEL, predict_kwargs={"device": "cpu"}
+    )
+    assert isinstance(calibration, MultiHeadRidgeCalibration)
+    assert calibration.is_fitted
 
 
 def test_lighter_calibration_can_be_passed_explicitly():

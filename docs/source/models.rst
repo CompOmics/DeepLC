@@ -28,8 +28,19 @@ Calibrating against several setups at once
 :func:`deeplc.calibrate` and :func:`deeplc.predict_and_calibrate` calibrate against the full
 ``(n, n_heads)`` prediction matrix of a model (``n_heads=1`` for a single-setup model), and the
 calibration instance is responsible for selecting which head(s) to use.
-:class:`~deeplc.calibration.MultiHeadCalibration` is the base for such calibrations; the default
-is :class:`~deeplc.calibration.MultiHeadRidgeCalibration`: every head is ranked by Pearson
+:class:`~deeplc.calibration.MultiHeadCalibration` is the base for such calibrations.
+
+For the default model, and any other low-rank multitask model, the default is
+:class:`~deeplc.calibration.LatentIRLSCalibration`. Such a model predicts every setup as an
+affine function of one shared projection, so a new setup is one weight vector over that
+projection and an offset. The calibration fits those on the reference under an absolute-error
+loss, which a misidentified reference peptide does not pull, and shrinks them toward the
+pretrained setup that correlates best with the reference. Below 15 distinct reference
+peptidoforms it uses a straight line on that setup.
+
+For a model without such factors (a single setup, or one head per setup such as the 4.0 model)
+the default is :class:`~deeplc.calibration.MultiHeadRidgeCalibration`, which was the default for
+every model up to 4.5 and can still be passed as ``calibration=``: every head is ranked by Pearson
 correlation to the reference, the 80 best are calibrated individually, and a ridge regression maps
 those calibrated estimates onto the observed retention times, so several setups contribute. The
 number of heads is the one parameter worth changing: 80 sits on a flat optimum between roughly 40
