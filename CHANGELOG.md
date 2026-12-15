@@ -21,7 +21,7 @@ and this project adheres to
   trained on retention times in minutes instead of per-setup scaled targets. Predictions
   change for every peptide. On a public library of synthetic modified peptides the error
   drops for 12 of 18 modification types, including acylations that are absent from the
-  training data, and rises for six (nitrotyrosine most). For unmodified peptides on setups
+  training data, and rises for six (biotin and nitrotyrosine most). For unmodified peptides on setups
   outside the training data the error after calibration is about the same.
 
 ### Fixed
