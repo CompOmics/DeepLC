@@ -10,6 +10,19 @@ and this project adheres to
 
 ### Changed
 
+- The default model (`multitask_flexcnn_model.pt`) is retrained to predict modifications it
+  has not seen more accurately. The architecture, the input features and the 6,543 setups
+  are unchanged, so the file is a drop-in replacement and no code changes with it. Training
+  differs in three ways. The residue counts are made orthogonal to the atomic composition
+  and the length of the peptide, and dropout (0.5) is applied to the residue embedding and
+  the residue counts. These two inputs do not change when a residue is modified, so the
+  model now leans on the atomic composition, which does. Variable modifications that sat one
+  residue off in part of the training data are at their correct position. And the model is
+  trained on retention times in minutes instead of per-setup scaled targets. Predictions
+  change for every peptide. On a public library of synthetic modified peptides the error
+  drops for 12 of 18 modification types, including acylations that are absent from the
+  training data, and rises for six (biotin and nitrotyrosine most). For unmodified peptides
+  on setups outside the training data the error after calibration is about the same.
 - `calibrate` and `predict_and_calibrate` use `LatentIRLSCalibration` when no calibration is
   given and the model is a low-rank multitask model, which the default model is. Calibrated
   predictions therefore change for every reference. A model without such factors (a single
@@ -26,19 +39,6 @@ and this project adheres to
   spread of the twenty best-correlating setups, so per-peptide interval widths keep working.
 - `FactoredPredictionMatrix` exposes its `projections`, `embedding`, `scale` and `shift`, and
   `HeadColumnSource.factored()` returns the factored matrix behind a lazy source.
-- The default model (`multitask_flexcnn_model.pt`) is retrained to predict modifications it
-  has not seen more accurately. The architecture, the input features and the 6,543 setups
-  are unchanged, so the file is a drop-in replacement and no code changes with it. Training
-  differs in three ways. The residue counts are made orthogonal to the atomic composition
-  and the length of the peptide, and dropout (0.5) is applied to the residue embedding and
-  the residue counts. These two inputs do not change when a residue is modified, so the
-  model now leans on the atomic composition, which does. Variable modifications that sat one
-  residue off in part of the training data are at their correct position. And the model is
-  trained on retention times in minutes instead of per-setup scaled targets. Predictions
-  change for every peptide. On a public library of synthetic modified peptides the error
-  drops for 12 of 18 modification types, including acylations that are absent from the
-  training data, and rises for six (biotin and nitrotyrosine most). For unmodified peptides on setups
-  outside the training data the error after calibration is about the same.
 
 ### Fixed
 
@@ -46,8 +46,9 @@ and this project adheres to
   evenly across its range. A few reference peptides far from the rest stretched that range
   and left spans without a single reference point, where the fit was arbitrary: predictions
   hundreds of minutes off for peptides inside the fitted range. This also affects
-  `MultiHeadSplineCalibration` and the default `MultiHeadRidgeCalibration`, which calibrate
-  each head with it. Calibrated predictions change slightly for every reference.
+  `MultiHeadSplineCalibration` and `MultiHeadRidgeCalibration`, which calibrate each head
+  with it, and `prediction_report`, which uses it by default. Their calibrated predictions
+  change slightly for every reference.
 
 ## [4.5.1] - 2026-11-29
 
