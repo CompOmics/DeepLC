@@ -8,14 +8,22 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- `calibrate` and `predict_and_calibrate` use `LatentIRLSCalibration` when no calibration is
+  given and the model is a low-rank multitask model, which the default model is. Calibrated
+  predictions therefore change for every reference. A model without such factors (a single
+  setup, or one head per setup) keeps `MultiHeadRidgeCalibration`; pass
+  `calibration=MultiHeadRidgeCalibration()` to calibrate as before. The default of
+  `prediction_report` is unchanged.
+
 ### Added
 
 - `LatentIRLSCalibration`, a calibration for low-rank multitask models that fits the new
   setup's readout directly in the head's projection space under an absolute-error loss,
-  shrunk toward the best-correlating pretrained setup. Pass it as `calibration=` to
-  `calibrate`, `predict_and_calibrate` or `prediction_report`; the default calibration is
-  unchanged. It reports a per-peptide `disagreement` from the spread of the twenty
-  best-correlating setups, so per-peptide interval widths keep working.
+  shrunk toward the best-correlating pretrained setup. It can also be passed as
+  `calibration=` to `prediction_report`. It reports a per-peptide `disagreement` from the
+  spread of the twenty best-correlating setups, so per-peptide interval widths keep working.
 - `FactoredPredictionMatrix` exposes its `projections`, `embedding`, `scale` and `shift`, and
   `HeadColumnSource.factored()` returns the factored matrix behind a lazy source.
 

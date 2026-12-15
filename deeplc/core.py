@@ -16,6 +16,7 @@ from deeplc._factored import FactoredPredictionMatrix
 from deeplc._reference_selection import deduplicate_psms, select_reference_psms
 from deeplc.calibration import (
     Calibration,
+    LatentIRLSCalibration,
     MultiHeadCalibration,
     MultiHeadRidgeCalibration,
     upgrade_calibration,
@@ -184,11 +185,13 @@ def calibrate(
     model
         Trained model or path to model file.
     calibration
-        Calibration instance to use. If None, MultiHeadRidgeCalibration is used. A model with a
-        single LC setup still predicts a one-column matrix, so this default also covers
-        single-task models. See ``deeplc.calibration.multihead`` for lighter alternatives (e.g.
-        ``MultiHeadSplineCalibration``) when the ridge over many heads isn't the right fit, for
-        example for a custom, non-multitask model. An unfitted naive
+        Calibration instance to use. If None, a low-rank multitask model such as the default
+        one gets a :class:`~deeplc.calibration.LatentIRLSCalibration`, and any other model a
+        ``MultiHeadRidgeCalibration``. A model with a single LC setup still predicts a
+        one-column matrix, so the latter also covers single-task models. See
+        ``deeplc.calibration.multihead`` for lighter alternatives (e.g.
+        ``MultiHeadSplineCalibration``), for example for a custom, non-multitask model. Pass
+        ``MultiHeadRidgeCalibration()`` to calibrate as 4.5 did. An unfitted naive
         :class:`~deeplc.calibration.simple.Calibration` is accepted too and upgraded to its
         ``MultiHead*Calibration`` counterpart; see :func:`deeplc.calibration.upgrade_calibration`.
     predict_kwargs
@@ -207,12 +210,9 @@ def calibrate(
     # MultiHeadCalibration itself and passes it in already fitted.
     psm_list_reference = deduplicate_psms(psm_list_reference)
 
-    if calibration is None:
-        LOGGER.debug("No calibration provided, using MultiHeadRidgeCalibration by default.")
-        calibration = MultiHeadRidgeCalibration()
-    else:
+    if calibration is not None:
         calibration = upgrade_calibration(calibration)
-    if calibration.is_fitted:
+    if calibration is not None and calibration.is_fitted:
         LOGGER.warning(
             "Provided calibration is already fitted. Refitting will overwrite existing fit."
         )
@@ -231,6 +231,16 @@ def calibrate(
         predict_kwargs=predict_kwargs,
         return_matrix=True,
     )
+
+    if calibration is None:
+        # Only a low-rank multitask model has the factors a readout is fitted in; a single
+        # setup or one head per setup falls back to the ridge over heads.
+        calibration = (
+            LatentIRLSCalibration()
+            if isinstance(source_rt_cal, FactoredPredictionMatrix)
+            else MultiHeadRidgeCalibration()
+        )
+        LOGGER.debug("No calibration provided, using %s by default.", type(calibration).__name__)
 
     # Fit calibration; every MultiHeadCalibration takes the whole matrix and selects its own
     # head(s), setting selected_model_head itself for callers that want to know which setup came
@@ -380,7 +390,7 @@ def predict_and_calibrate(
     model
         Trained model or path to model file.
     calibration
-        Calibration instance to use. If None, MultiHeadRidgeCalibration is used. See
+        Calibration instance to use. If None, the default of :func:`calibrate` is used. See
         ``deeplc.calibration.multihead`` for lighter alternatives. An unfitted naive
         :class:`~deeplc.calibration.simple.Calibration` is accepted too and upgraded to its
         ``MultiHead*Calibration`` counterpart; see :func:`deeplc.calibration.upgrade_calibration`.
