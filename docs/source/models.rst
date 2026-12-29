@@ -22,6 +22,28 @@ The 4.0 default, ``multitask_model.pt`` (shared trunk, one head per setup), stay
 bundled as :data:`deeplc.core.LEGACY_MULTITASK_MODEL` and can be passed as
 ``model=`` to any core function to reproduce 4.0 and 4.1.0 predictions.
 
+Model for unseen modifications
+==============================
+
+:data:`deeplc.core.COMPOSITION_MULTITASK_MODEL` (``multitask_flexcnn_composition_model.pt``,
+the default of 4.6.0) has the architecture and the setups of the default model. It is trained
+to rely on the atomic composition of a residue more than on its identity, which makes it more
+accurate for many modifications that are absent from the training data, acylations among them.
+It is less accurate for most other peptides, and also for some modifications: biotin,
+nitrotyrosine, phosphotyrosine, trimethyl-lysine, and methyl- and dimethyl-arginine. Pass it
+to any core function:
+
+.. code-block:: python
+
+    from deeplc.core import COMPOSITION_MULTITASK_MODEL
+
+    deeplc.predict_and_calibrate(
+        psm_list, psm_list_reference=reference, model=COMPOSITION_MULTITASK_MODEL
+    )
+
+Its predictions differ from those of the default model for every peptide, so report which
+model was used.
+
 Calibrating against several setups at once
 ==========================================
 

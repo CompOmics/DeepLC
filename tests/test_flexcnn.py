@@ -519,15 +519,17 @@ def test_padding_length_is_taken_from_the_feature_spec(tmp_path):
     assert features[0].shape[0] == 40
 
 
-def test_bundled_model_predicts_in_minutes():
+@pytest.mark.parametrize(
+    "path", [core.FLEXCNN_MULTITASK_MODEL, core.COMPOSITION_MULTITASK_MODEL], ids=lambda p: p.stem
+)
+def test_bundled_model_predicts_in_minutes(path):
     """
-    The packaged checkpoint must load and predict plausible retention times.
+    A packaged checkpoint must load and predict plausible retention times.
 
     The synthetic round-trip cannot catch packaging drift: wrong metadata, a
     truncated file, or target scaling left in normalised units would all pass the
     other tests and fail here.
     """
-    path = core.FLEXCNN_MULTITASK_MODEL
     if not path.exists():  # pragma: no cover - packaged with the distribution
         pytest.skip("bundled model not present")
 

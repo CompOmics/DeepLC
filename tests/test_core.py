@@ -77,6 +77,8 @@ def test_default_model_is_the_flexcnn_multitask_model():
     assert deeplc.core.DEFAULT_MODEL.name == "multitask_flexcnn_model.pt"
     assert deeplc.core.LEGACY_MULTITASK_MODEL.name == "multitask_model.pt"
     assert deeplc.core.LEGACY_MULTITASK_MODEL.exists()
+    assert deeplc.core.COMPOSITION_MULTITASK_MODEL != deeplc.core.DEFAULT_MODEL
+    assert deeplc.core.COMPOSITION_MULTITASK_MODEL.exists()
 
 
 def test_uncalibrated_predict_reports_the_default_setup():

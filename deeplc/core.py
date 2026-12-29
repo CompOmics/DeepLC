@@ -61,6 +61,14 @@ MAX_FINETUNE_ERROR_FRACTION = 0.15
 #: 4.1.1; the name is kept for callers that pass it explicitly.
 FLEXCNN_MULTITASK_MODEL = DEFAULT_MODEL
 
+#: The same architecture and setups as the default model, trained to lean on the atomic
+#: composition rather than on residue identity. More accurate for many modifications that are
+#: absent from the training data, less accurate for most other peptides:
+#: ``predict(psms, model=COMPOSITION_MULTITASK_MODEL)``.
+COMPOSITION_MULTITASK_MODEL = (
+    DEEPLC_DIR / "package_data" / "models" / "multitask_flexcnn_composition_model.pt"
+)
+
 
 def predict(
     psm_list: PSMList | list[PSM | Peptidoform | str],
