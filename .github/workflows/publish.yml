@@ -27,6 +27,21 @@ jobs:
         with:
           enable-cache: true
 
+      - name: Verify release tag matches pyproject.toml version
+        if: github.event_name == 'release'
+        run: |
+          python - <<'EOF'
+          import os, tomllib
+          with open("pyproject.toml", "rb") as f:
+              ver = tomllib.load(f)["project"]["version"]
+          tag = os.environ["GITHUB_REF_NAME"]
+          if tag.lstrip("vV") != ver:
+              raise SystemExit(
+                  f"Release tag {tag!r} does not match pyproject.toml version {ver!r}"
+              )
+          print(f"Verified release tag {tag} matches pyproject.toml version {ver}")
+          EOF
+
       - name: Build
         run: uv build --no-sources
 
