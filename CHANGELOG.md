@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [4.6.0] - 2026-12-29
+
 ### Changed
 
 - The default model (`multitask_flexcnn_model.pt`) is retrained to predict modifications it
