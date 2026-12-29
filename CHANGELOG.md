@@ -8,6 +8,17 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- The default model (`multitask_flexcnn_model.pt`) is the one of 4.5.0 and 4.5.1 again. The
+  weights retrained for 4.6.0 predict the peptides that a search identifies less accurately
+  once calibrated: over 17 data-independent acquisition datasets, the median error on
+  held-out peptides is 3 to 36 % higher with them (17 % for the median dataset). Predictions
+  change for every peptide compared with 4.6.0. The gain of the 4.6.0 weights on
+  modifications that are absent from the training data is lost with this change; to keep it,
+  pin `deeplc==4.6.0`. The architecture, the setups and the default calibration
+  (`LatentIRLSCalibration`) are unchanged.
+
 ## [4.6.0] - 2026-12-29
 
 ### Changed
